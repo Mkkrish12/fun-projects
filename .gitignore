@@ -1,0 +1,37 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Build
+/.next
+/out
+
+# Env
+.env
+.env*.local
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Vercel
+.vercel
+
+# IDE
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Agent transcripts and tools (may contain API keys / secrets)
+agent-transcripts/
+**/agent-transcripts/
+agent-tools/
+**/agent-tools/
+d-Portfolio-Tavily/
+terminals/
