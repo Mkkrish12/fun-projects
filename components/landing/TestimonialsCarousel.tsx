@@ -2,50 +2,49 @@
 
 import { useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
-import { Quote } from "lucide-react";
 
 const testimonials = [
   {
     quote:
       "Finally we can see how often our brand shows up in AI answers. Game changer for our GEO strategy.",
     author: "Sarah Chen",
-    role: "Head of Growth, FinTech Startup",
+    role: "Head of Growth",
+    company: "FinTech Startup",
   },
   {
     quote:
       "The multi-model comparison and live citations gave us exactly what we needed for the board.",
     author: "Marcus Johnson",
-    role: "CMO, SMB Lending Co",
+    role: "CMO",
+    company: "SMB Lending Co",
   },
   {
     quote:
-      "Actionable recommendations and priority matrix—no fluff. We shipped changes in a week.",
+      "Actionable recommendations and priority matrix - no fluff. We shipped changes in a week.",
     author: "Elena Rodriguez",
     role: "Content Lead",
+    company: "Growth Agency",
   },
   {
     quote:
-      "First tool we found that actually queries real AI systems. Judges loved the live demo.",
+      "First tool we found that actually queries real AI systems. The live demo impressed everyone.",
     author: "David Park",
     role: "Product Marketing",
+    company: "Series B Startup",
   },
   {
     quote:
       "SoM score and competitor breakdown made our GEO audit credible with leadership.",
     author: "Jennifer Walsh",
     role: "Director of Digital",
+    company: "Finance Corp",
   },
   {
     quote:
-      "Wikipedia draft and comparison outline were spot-on. Saved us dozens of hours.",
+      "The comparison outline and content gaps saved us dozens of hours of manual research.",
     author: "Alex Kim",
     role: "SEO & GEO Lead",
+    company: "Marketing Agency",
   },
 ];
 
@@ -66,7 +65,7 @@ function MarqueeRow({
     let raf: number;
 
     const animate = () => {
-      position += direction === "left" ? -0.5 : 0.5;
+      position += direction === "left" ? -0.4 : 0.4;
       if (Math.abs(position) >= width) position = 0;
       scroller.style.transform = `translateX(${position}px)`;
       raf = requestAnimationFrame(animate);
@@ -76,28 +75,34 @@ function MarqueeRow({
   }, [direction]);
 
   return (
-    <div className="flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]">
+    <div className="flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
       <div
         ref={scrollerRef}
-        className="flex gap-6 shrink-0 py-4 will-change-transform"
+        className="flex gap-4 shrink-0 py-4 will-change-transform"
         style={{ width: "max-content" }}
       >
         {[...items, ...items].map((t, i) => (
-          <Card
+          <div
             key={`${t.author}-${i}`}
-            className="w-[320px] shrink-0"
+            className="w-[340px] shrink-0 p-6 rounded-2xl border border-border bg-card"
           >
-            <CardHeader className="pb-2">
-              <Quote className="h-8 w-8 text-primary/60" />
-            </CardHeader>
-            <CardContent className="pb-2">
-              <p className="text-sm text-muted-foreground">&ldquo;{t.quote}&rdquo;</p>
-            </CardContent>
-            <CardFooter className="pt-2 text-sm">
-              <span className="font-medium">{t.author}</span>
-              <span className="text-muted-foreground"> — {t.role}</span>
-            </CardFooter>
-          </Card>
+            <p className="text-foreground leading-relaxed">
+              &ldquo;{t.quote}&rdquo;
+            </p>
+            <div className="mt-4 pt-4 border-t border-border flex items-center gap-3">
+              <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
+                <span className="text-sm font-medium text-foreground">
+                  {t.author.split(" ").map((n) => n[0]).join("")}
+                </span>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-foreground">{t.author}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t.role}, {t.company}
+                </p>
+              </div>
+            </div>
+          </div>
         ))}
       </div>
     </div>
@@ -109,26 +114,28 @@ export function TestimonialsCarousel() {
   const row2 = testimonials.slice(3, 6);
 
   return (
-    <section className="py-24 px-4 overflow-hidden">
-      <div className="container mx-auto max-w-6xl">
+    <section id="testimonials" className="py-24 lg:py-32 overflow-hidden bg-muted/30">
+      <div className="max-w-6xl mx-auto px-6">
         <motion.div
-          className="text-center mb-16"
+          className="text-center mb-12 lg:mb-16"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            What teams are saying
+          <p className="text-sm font-medium text-brand mb-3">Testimonials</p>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground text-balance">
+            Trusted by growth teams
           </h2>
-          <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
-            GEO Agent is built for live audits and real evidence.
+          <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+            Marketing leaders use GEO Agent to measure and improve their AI
+            search visibility.
           </p>
         </motion.div>
-        <div className="space-y-6">
-          <MarqueeRow items={row1} direction="left" />
-          <MarqueeRow items={row2} direction="right" />
-        </div>
+      </div>
+      <div className="space-y-4">
+        <MarqueeRow items={row1} direction="left" />
+        <MarqueeRow items={row2} direction="right" />
       </div>
     </section>
   );

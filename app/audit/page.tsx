@@ -2,9 +2,9 @@
 
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { FileDown } from "lucide-react";
+import { FileDown, ArrowLeft, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BrandPicker } from "@/components/BrandPicker";
 import { AuditProgressDisplay } from "@/components/AuditProgress";
 import {
@@ -48,7 +48,7 @@ export default function AuditPage() {
     }
     setError(null);
     setReport(null);
-    setProgress({ step: "starting", message: "Starting GEO audit…" });
+    setProgress({ step: "starting", message: "Starting GEO audit..." });
     setLoading(true);
     try {
       const res = await fetch("/api/audit", {
@@ -84,7 +84,7 @@ export default function AuditPage() {
                 if (event === "progress") {
                   setProgress({
                     step: data.step ?? "running",
-                    message: data.message ?? "Running…",
+                    message: data.message ?? "Running...",
                     queries: data.queries,
                     currentQuery: data.currentQuery,
                   } as AuditProgress);
@@ -156,55 +156,97 @@ export default function AuditPage() {
 
   return (
     <>
-      <main className="container mx-auto max-w-4xl px-4 py-8">
-        <Link
-          href="/"
-          className="text-sm text-geo-grey hover:text-geo-primary"
-        >
-          ← Back to home
-        </Link>
-        <h1 className="mt-4 text-2xl font-bold text-geo-dark dark:text-white">
-          GEO Audit
-        </h1>
-        <p className="mt-1 text-geo-grey">
-          Measure Share of Model for a brand in SMB lending (USA). Live data only.
-        </p>
+      {/* Header */}
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="max-w-6xl mx-auto flex h-14 items-center justify-between px-6">
+          <div className="flex items-center gap-4">
+            <Link
+              href="/"
+              className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span className="text-sm hidden sm:inline">Back</span>
+            </Link>
+            <div className="h-4 w-px bg-border" />
+            <Link href="/" className="flex items-center gap-2">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground">
+                <Sparkles className="h-3.5 w-3.5 text-background" />
+              </div>
+              <span className="font-semibold text-foreground">GEO Agent</span>
+            </Link>
+          </div>
+          {report && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={downloadReportPdf}
+              disabled={pdfLoading}
+              className="gap-2"
+            >
+              <FileDown className="h-4 w-4" />
+              <span className="hidden sm:inline">
+                {pdfLoading ? "Generating..." : "Download PDF"}
+              </span>
+            </Button>
+          )}
+        </div>
+      </header>
 
-        <Card className="mt-8 border-geo-border dark:border-geo-border">
+      <main className="max-w-4xl mx-auto px-6 py-8 lg:py-12">
+        {/* Page header */}
+        <div className="mb-8">
+          <h1 className="text-2xl lg:text-3xl font-bold text-foreground">
+            GEO Audit
+          </h1>
+          <p className="mt-2 text-muted-foreground">
+            Measure your brand&apos;s Share of Model in AI-generated answers. Real-time data only.
+          </p>
+        </div>
+
+        {/* Audit configuration card */}
+        <Card className="border-border">
           <CardHeader>
-            <CardTitle className="text-geo-dark dark:text-white">Run audit</CardTitle>
+            <CardTitle className="text-lg">Configure Audit</CardTitle>
+            <CardDescription>
+              Select your brand and customize the audit parameters
+            </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-6">
+            {/* Brand picker */}
             <BrandPicker value={brand} onChange={setBrand} />
 
-            <div className="mt-6">
-              <p className="text-sm font-medium text-geo-dark dark:text-white">
-                Search systems
+            {/* Search systems */}
+            <div>
+              <label className="text-sm font-medium text-foreground">
+                Search Systems
+              </label>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Select which AI systems to query. At least one required.
               </p>
-              <p className="mt-0.5 text-xs text-geo-grey">
-                Run each prompt on the selected systems. At least one required.
-              </p>
-              <div className="mt-2 flex flex-wrap gap-1 rounded-lg border border-geo-border bg-muted/30 p-1 dark:border-geo-border">
+              <div className="mt-3 flex flex-wrap gap-2">
                 {(["tavily", "groq"] as const).map((sys) => {
                   const isSelected = systems.includes(sys);
                   const label = sys === "tavily" ? "Tavily" : "Groq";
+                  const isLocked = isSelected && systems.length <= 1;
                   return (
                     <button
                       key={sys}
                       type="button"
                       onClick={() => {
-                        if (isSelected && systems.length <= 1) return;
+                        if (isLocked) return;
                         setSystems((prev) =>
                           isSelected ? prev.filter((s) => s !== sys) : [...prev, sys]
                         );
                       }}
-                      className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                      className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-all ${
                         isSelected
-                          ? "bg-geo-primary text-white dark:bg-geo-primary dark:text-geo-dark"
-                          : "text-geo-grey hover:bg-geo-primary/10 hover:text-geo-dark dark:hover:text-white"
-                      } ${isSelected && systems.length <= 1 ? "cursor-default" : ""}`}
-                      title={isSelected && systems.length <= 1 ? "Keep at least one system selected" : undefined}
+                          ? "bg-foreground text-background"
+                          : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                      } ${isLocked ? "cursor-not-allowed opacity-70" : ""}`}
+                      title={isLocked ? "Keep at least one system selected" : undefined}
                     >
+                      <span className={`h-2 w-2 rounded-full ${isSelected ? "bg-brand" : "bg-muted-foreground/30"}`} />
                       {label}
                     </button>
                   );
@@ -212,12 +254,13 @@ export default function AuditPage() {
               </div>
             </div>
 
-            <div className="mt-6">
-              <p className="text-sm font-medium text-geo-dark dark:text-white">
-                Number of prompts
-              </p>
-              <p className="mt-0.5 text-xs text-geo-grey">
-                Each prompt is run on every selected system above. Slide from 1 to 15.
+            {/* Prompt count */}
+            <div>
+              <label className="text-sm font-medium text-foreground">
+                Number of Prompts
+              </label>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Each prompt is run on every selected system. Slide from 1 to 15.
               </p>
               <div className="mt-3 flex items-center gap-4">
                 <input
@@ -226,70 +269,72 @@ export default function AuditPage() {
                   max={15}
                   value={promptCount}
                   onChange={(e) => setPromptCount(Number(e.target.value))}
-                  className="h-2 w-40 flex-1 max-w-xs cursor-pointer appearance-none rounded-lg bg-geo-border accent-geo-primary dark:bg-geo-border"
+                  className="h-2 flex-1 max-w-xs cursor-pointer appearance-none rounded-full bg-muted accent-foreground"
                   aria-label="Number of prompts"
                 />
-                <span className="min-w-[2rem] text-right text-sm font-semibold tabular-nums text-geo-dark dark:text-white">
+                <span className="min-w-[3rem] text-center rounded-lg bg-muted px-3 py-1.5 text-sm font-semibold tabular-nums text-foreground">
                   {promptCount}
                 </span>
               </div>
             </div>
 
-            <Button
-              className="mt-4 bg-geo-primary text-white hover:bg-geo-primary/90 dark:bg-geo-primary dark:text-geo-dark hover:dark:bg-geo-primary-muted"
-              onClick={runAudit}
-              disabled={loading}
-            >
-              {loading ? "Running…" : "Run GEO Audit"}
-            </Button>
+            {/* Run button */}
+            <div className="pt-2">
+              <Button
+                onClick={runAudit}
+                disabled={loading}
+                size="lg"
+                className="w-full sm:w-auto bg-foreground text-background hover:bg-foreground/90"
+              >
+                {loading ? (
+                  <>
+                    <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-background border-t-transparent" />
+                    Running Audit...
+                  </>
+                ) : (
+                  "Run GEO Audit"
+                )}
+              </Button>
+            </div>
           </CardContent>
         </Card>
 
+        {/* Progress display */}
         {progress && (
           <div className="mt-6">
             <AuditProgressDisplay {...progress} />
           </div>
         )}
 
+        {/* Error display */}
         {error && (
-          <Card className="mt-6 border-destructive/50">
+          <Card className="mt-6 border-destructive/50 bg-destructive/5">
             <CardContent className="pt-6">
-              <p className="text-destructive">{error}</p>
+              <p className="text-destructive font-medium">{error}</p>
             </CardContent>
           </Card>
         )}
       </main>
 
+      {/* Report section */}
       {report && (
-        <div className="mt-6 flex flex-col gap-4">
-          <div className="flex justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={downloadReportPdf}
-              disabled={pdfLoading}
-              className="gap-2 border-geo-border"
-            >
-              <FileDown className="h-4 w-4" />
-              {pdfLoading ? "Generating…" : "Download PDF"}
-            </Button>
-          </div>
+        <div className="mt-8">
           <div
             ref={reportRef}
             id="geo-report-pdf"
-            className="geo-report-wrapper mt-0 w-full"
+            className="geo-report-wrapper w-full"
             suppressHydrationWarning
           >
             <ReportLayout>
-            <ExecutiveSummary report={report} />
-            <SoMScore report={report} />
-            <ShareOfVoice report={report} />
-            <Evidence report={report} />
-            <CompetitorAnalysis report={report} />
-            <CitationSources report={report} />
-            <ContentGapAnalysis report={report} />
-            <Recommendations report={report} />
-            <Roadmap90 report={report} />
+              <ExecutiveSummary report={report} />
+              <SoMScore report={report} />
+              <ShareOfVoice report={report} />
+              <Evidence report={report} />
+              <CompetitorAnalysis report={report} />
+              <CitationSources report={report} />
+              <ContentGapAnalysis report={report} />
+              <Recommendations report={report} />
+              <Roadmap90 report={report} />
             </ReportLayout>
           </div>
         </div>
